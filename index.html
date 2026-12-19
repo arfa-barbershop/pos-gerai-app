@@ -72,6 +72,10 @@
     document.getElementById('offline').hidden = id !== 'offline';
   }
   function load() {
+    if (APP_URL.indexOf('/exec') === -1) {
+      document.getElementById('loading').innerHTML = '<p><b>Alamat aplikasi belum diatur.</b><br>Hubungi admin.</p>';
+      return;
+    }
     if (!navigator.onLine) { splash.classList.remove('hide'); show('offline'); return; }
     show('loading');
     document.getElementById('slow').hidden = true;
