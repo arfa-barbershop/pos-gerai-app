@@ -1,5 +1,5 @@
 /* Service worker pembungkus: hanya menyimpan halaman pembuka & ikon (bukan data transaksi). */
-var CACHE = 'arfa-pos-v1';
+var CACHE = 'arfa-pos-v2';
 var SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './favicon-32.png', './favicon-48.png'];
 
 self.addEventListener('install', function (e) {
