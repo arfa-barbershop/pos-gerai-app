@@ -1,5 +1,5 @@
 /* Service worker pembungkus: hanya menyimpan halaman pembuka & ikon (bukan data transaksi). */
-var CACHE = 'arfa-pos-v2';
+var CACHE = 'arfa-pos-v3';
 var SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './favicon-32.png', './favicon-48.png'];
 
 self.addEventListener('install', function (e) {
@@ -8,7 +8,7 @@ self.addEventListener('install', function (e) {
 });
 self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (ks) {
-    return Promise.all(ks.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); }));
+    return Promise.all(ks.filter(function (k) { return k.indexOf('arfa-pos-') === 0 && k !== CACHE; /* jangan hapus cache aplikasi lain di alamat yang sama (Inventory) */ }).map(function (k) { return caches.delete(k); }));
   }));
   self.clients.claim();
 });

@@ -2,7 +2,7 @@
   "name": "POS Gerai ARFA",
   "short_name": "POS ARFA",
   "description": "Aplikasi kasir (POS) internal ARFA Barbershop.",
-  "id": "./",
+  "id": "/pos-gerai-app/",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
