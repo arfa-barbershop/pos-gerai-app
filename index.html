@@ -99,6 +99,29 @@
   window.addEventListener('online', function () { if (!splash.classList.contains('hide')) load(); });
   window.addEventListener('offline', function () { splash.classList.remove('hide'); show('offline'); });
 
+  /* Login tetap tersimpan saat aplikasi di-refresh.
+     Aplikasi di dalam bingkai (credentialless) tidak punya penyimpanan tetap, jadi tanda login (token sesi)
+     dititipkan di sini. Hanya halaman aplikasi Apps Script (*-script.googleusercontent.com) yang boleh
+     menyimpan / meminta / menghapusnya. Token berlaku maksimal 6 jam di server; Keluar = dihapus. */
+  var KUNCI_SESI = 'arfaPosSesi';
+  var MAKS_UMUR_SESI = 12 * 3600 * 1000;
+  window.addEventListener('message', function (ev) {
+    if (!/^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/.test(ev.origin)) return;
+    var d = ev.data;
+    if (!d || typeof d !== 'object' || typeof d.arfaPos !== 'string') return;
+    try {
+      if (d.arfaPos === 'simpan-sesi' && typeof d.token === 'string' && /^[0-9a-f-]{36}$/i.test(d.token)) {
+        localStorage.setItem(KUNCI_SESI, JSON.stringify({ token: d.token, waktu: Date.now() }));
+      } else if (d.arfaPos === 'hapus-sesi') {
+        localStorage.removeItem(KUNCI_SESI);
+      } else if (d.arfaPos === 'minta-sesi' && ev.source) {
+        var s = JSON.parse(localStorage.getItem(KUNCI_SESI) || 'null');
+        var token = s && typeof s.token === 'string' && Date.now() - s.waktu < MAKS_UMUR_SESI ? s.token : null;
+        ev.source.postMessage({ arfaPos: 'sesi', token: token }, ev.origin);
+      }
+    } catch (e) { /* penyimpanan diblokir: aplikasi meminta login seperti biasa */ }
+  });
+
   /* Layar tablet/HP tidak mati sendiri selama aplikasi kasir terbuka di depan */
   function jagaLayar() {
     if (!('wakeLock' in navigator) || document.visibilityState !== 'visible') return;
